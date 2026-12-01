@@ -152,4 +152,10 @@ if "resume_preview" in st.session_state and st.session_state.resume_preview:
 
     if st.session_state.get("payment_unlocked"):
         pdf_bytes = generate_pdf_bytes(st.session_state.resume_preview)
-        safe_filename = f"{full_name.strip().replace(' ', '_')}_Resume.pdf" if full_name.strip() else
+        safe_filename = f"{full_name.strip().replace(' ', '_')}_Resume.pdf" if full_name.strip() else "Resume.pdf"
+        st.download_button(
+            label="⬇️ Download Resume PDF",
+            data=pdf_bytes,
+            file_name=safe_filename,
+            mime="application/pdf",
+        )
