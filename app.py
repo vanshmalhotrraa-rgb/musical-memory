@@ -77,20 +77,19 @@ def generate_resume_with_retry(api_key: str, prompt_text: str) -> str:
     last_error = None
 
     for model_name in models_to_try:
-        for _ in range(2):
-            try:
-                resp = client.models.generate_content(
-                    model=model_name,
-                    contents=prompt_text,
-                )
-                if resp and getattr(resp, "text", None):
-                    return resp.text.strip()
-            except errors.ServerError as err:
-                last_error = err
-                time.sleep(2)
-            except errors.ClientError as err:
-                last_error = err
-                break
+        try:
+            resp = client.models.generate_content(
+                model=model_name,
+                contents=prompt_text,
+            )
+            if resp and getattr(resp, "text", None):
+                return resp.text.strip()
+        except errors.ServerError as err:
+            last_error = err
+            time.sleep(1)
+        except errors.ClientError as err:
+            last_error = err
+            break
 
     if last_error is not None:
         raise last_error
@@ -113,14 +112,14 @@ Email: {email.strip()}
 Phone: {phone.strip()}
 Target Role: {target_role.strip() if target_role.strip() else "Entry Level / General"}
 Skills: {skills.strip()}
-Education & Experience: {edu_exp.strip() if edu_exp.strip() else " Fresher / Details provided in skills"}
+Education & Experience: {edu_exp.strip() if edu_exp.strip() else "Fresher / Details provided in skills"}
 """
         with st.spinner("Aapka ATS-friendly resume preview ban raha hai..."):
             try:
                 st.session_state.resume_preview = generate_resume_with_retry(st.session_state.api_key, prompt)
                 st.session_state.payment_unlocked = False
             except errors.ServerError:
-                st.warning("AI servers abhi busy hain. Kripya 20–30 second baad dobara 'Resume Preview Dekhein' par click karein.")
+                st.warning("AI servers abhi busy hain. Kripya 15–20 second baad dobara 'Resume Preview Dekhein' par click karein.")
                 st.stop()
             except errors.ClientError as e:
                 st.error(f"API request error aaya: {e}")
@@ -152,7 +151,8 @@ if "resume_preview" in st.session_state and st.session_state.resume_preview:
 
     if st.session_state.get("payment_unlocked"):
         pdf_bytes = generate_pdf_bytes(st.session_state.resume_preview)
-        safe_filename = f"{full_name.strip().replace(' ', '_')}_Resume.pdf" if full_name.strip() else "Resume.pdf"
+        cleaned_name = full_name.strip().replace(" ", "_") if full_name.strip() else "Resume"
+        safe_filename = f"{cleaned_name}_Resume.pdf"
         st.download_button(
             label="⬇️ Download Resume PDF",
             data=pdf_bytes,
