@@ -43,7 +43,7 @@ if submit:
             Use simple hyphens (-) for bullet points. Do not use markdown symbols like ** or ##.
             """
             response = client.models.generate_content(
-                model="gemini-2.5-flash",
+                model="gemini-3.8-flash",
                 contents=prompt
             )
             st.session_state["resume_text"] = response.text
